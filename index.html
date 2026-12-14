@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>터치드 굿덕 아카이브</title>
+<meta name="description" content="2021.10.03부터 2025.04.13까지, 터치드와 팬들이 굿덕에 남긴 게시글·사서함·스케줄 기록">
+<meta name="robots" content="noindex">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="fonts/batang/400.css">
+<link rel="stylesheet" href="fonts/batang/700.css">
+<link rel="stylesheet" href="fonts/dodum/400.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <h1>터치드 굿덕 아카이브</h1>
+    <p class="period"><time datetime="2021-10-03">2021.10.03</time> ~ <time datetime="2025-04-13">2025.04.13</time></p>
+    <p class="intro">터치드와 팬들의 소중한 기억들을 모아모아</p>
+  </div>
+  <div class="wrap timeline-wrap">
+    <div id="timeline" class="timeline" role="group" aria-label="월별 게시글 수. 막대를 누르면 그 달의 게시글만 볼 수 있어요."></div>
+  </div>
+</header>
+
+<nav class="tabs wrap" aria-label="보기">
+  <a href="#/posts" data-tab="posts">게시글 <span id="n-posts"></span></a>
+  <a href="#/mailbox" data-tab="mailbox">사서함 <span id="n-mailbox"></span></a>
+  <a href="#/schedule" data-tab="schedule">스케줄 <span id="n-schedule"></span></a>
+</nav>
+
+<main class="wrap">
+  <section id="v-posts" hidden>
+    <div class="filters">
+      <div class="chips" id="f-artist" role="group" aria-label="아티스트"></div>
+      <div class="chips" id="f-kind" role="group" aria-label="게시 종류"></div>
+      <div class="filter-end">
+        <button type="button" id="f-month" class="chip month-chip" hidden></button>
+        <button type="button" id="f-sort" class="plain"></button>
+      </div>
+    </div>
+    <p id="post-count" class="count" aria-live="polite"></p>
+    <ol id="grid" class="grid"></ol>
+    <div id="more" class="more"></div>
+  </section>
+
+  <section id="v-mailbox" hidden>
+    <ol id="mail" class="mail"></ol>
+  </section>
+
+  <section id="v-schedule" hidden>
+    <div class="cal-head">
+      <button type="button" class="plain" id="cal-prev" aria-label="이전 달">‹</button>
+      <h2 id="cal-title"></h2>
+      <button type="button" class="plain" id="cal-next" aria-label="다음 달">›</button>
+      <div class="cal-jump">
+        <label for="cal-year" class="sr">연도</label><select id="cal-year"></select>
+        <label for="cal-mon" class="sr">월</label><select id="cal-mon"></select>
+      </div>
+    </div>
+    <div id="cal" class="cal"></div>
+    <h3 class="cal-list-title">이 달의 스케줄</h3>
+    <ul id="cal-list" class="cal-list"></ul>
+  </section>
+</main>
+
+<dialog id="post" aria-labelledby="post-title">
+  <div class="post-bar">
+    <button type="button" class="plain" id="p-prev">이전 글</button>
+    <button type="button" class="plain" id="p-copy">링크 복사</button>
+    <button type="button" class="plain" id="p-next">다음 글</button>
+    <button type="button" class="plain close" id="p-close" aria-label="닫기">닫기</button>
+  </div>
+  <article class="post-body">
+    <header>
+      <p class="who" id="post-who"></p>
+      <h2 id="post-title"></h2>
+      <p class="kinds" id="post-kinds"></p>
+    </header>
+    <div id="post-media"></div>
+    <p class="day-link" id="post-day"></p>
+  </article>
+</dialog>
+
+<footer class="foot wrap">
+  <p>팬이 모은 기록을 보관하는 비공식 아카이브예요.</p>
+</footer>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
