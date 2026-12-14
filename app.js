@@ -93,8 +93,8 @@ function filtered(){
 /* ---------- grid with incremental loading ---------- */
 let current = [], shown = 0;
 function card(p){
-  const vids = p.media.filter(m=>m.t==='video').length, imgs = p.media.length - vids;
-  const badge = [imgs>1?`사진 ${imgs}`:'', vids?`영상 ${vids}`:''].filter(Boolean).join(' · ');
+  const vids = p.media.filter(m=>m.t==='video').length, imgs = p.media.filter(m=>m.t==='image').length, yts = p.media.filter(m=>m.t==='youtube').length;
+  const badge = [imgs>1?`사진 ${imgs}`:'', vids?`영상 ${vids}`:'', yts?'유튜브':''].filter(Boolean).join(' · ');
   return `<li><a href="#/p/${p.id}"><div class="th">${p.thumb?`<img src="${p.thumb}" alt="" loading="lazy" decoding="async">`:''}${badge?`<span class="badge">${badge}</span>`:''}</div>
   <div class="meta"><b>${esc(p.title)}</b><span>${fmtDate(p.date)}</span>${names(p.artists)}</div></a></li>`;
 }
@@ -164,6 +164,13 @@ $('#cal-prev').onclick = ()=>go({...state, ym: shiftYm(state.ym||firstWithSched,
 $('#cal-next').onclick = ()=>go({...state, ym: shiftYm(state.ym||firstWithSched, 1)});
 $('#cal-year').onchange = $('#cal-mon').onchange = ()=>go({...state, ym: `${$('#cal-year').value}-${$('#cal-mon').value}`});
 
+/* ---------- embeds ---------- */
+function embed(m){
+  if (m.t==='youtube') return `<figure class="media yt"><div class="yt-frame"><iframe src="https://www.youtube-nocookie.com/embed/${esc(m.id)}" title="YouTube 영상" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div><a class="save" href="${esc(m.url)}" target="_blank" rel="noopener">YouTube에서 보기</a></figure>`;
+  return `<p class="ext"><a href="${esc(m.url)}" target="_blank" rel="noopener">${esc(m.url)}</a></p>`;
+}
+const linkify = t => esc(t).replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" rel="noopener">$1</a>');
+
 /* ---------- post dialog ---------- */
 const dlg = $('#post');
 function openPost(id){
@@ -173,11 +180,11 @@ function openPost(id){
   $('#post-kinds').textContent = p.kinds.join(', ');
   const base = `터치드_${p.date}_${p.title.replace(/[^0-9A-Za-z가-힣]+/g,'')}`;
   const fileName = (m,n) => `${base}_${n}${m.src.slice(m.src.lastIndexOf('.'))}`;
-  $('#post-media').innerHTML = p.media.map((m,n) => `<figure class="media">${m.t==='video'
+  $('#post-media').innerHTML = p.media.map((m,n) => (m.t==='youtube'||m.t==='link') ? embed(m) : `<figure class="media">${m.t==='video'
       ? `<video controls playsinline preload="none" poster="${m.poster}" width="${m.w}" height="${m.h}" src="${m.src}"></video>`
       : `<img src="${m.src}" alt="" width="${m.w}" height="${m.h}" loading="lazy" decoding="async">`}
       ${m.orig?`<a class="save" href="${esc(m.orig)}" rel="noopener">${m.t==='video'?'원본 영상 저장':'원본 사진 저장'}</a>`:`<a class="save" href="${m.src}" download="${esc(fileName(m,n+1))}">${m.t==='video'?'영상 저장':'사진 저장'}</a>`}</figure>`).join('')
-    + (p.text||[]).map(t=>`<p>${esc(t).replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" rel="noopener">$1</a>')}</p>`).join('');
+    + (p.text||[]).map(t=>`<p>${linkify(t)}</p>`).join('');
   const sameDay = postsByDay[p.date]||[];
   $('#post-day').textContent = sameDay.length>1 ? `같은 날 올라온 게시글 ${sameDay.length}개 중 ${sameDay.indexOf(p)+1}번째` : '';
   $('#p-prev').disabled = i===0; $('#p-next').disabled = i===posts.length-1;
@@ -201,7 +208,8 @@ function openSched(id){
   $('#post-kinds').textContent = `${fmtDate(s.date)} (${['일','월','화','수','목','금','토'][new Date(s.date).getDay()]}) 스케줄`;
   const base = `터치드_스케줄_${s.date}_${s.title.replace(/[^0-9A-Za-z가-힣]+/g,'').slice(0,30)}`;
   $('#post-media').innerHTML = (s.url ? `<p><a href="${esc(s.url)}" target="_blank" rel="noopener">원래 안내 페이지 열기</a></p>` : '')
-    + s.images.map((m,n)=>`<figure class="media"><img src="${m.src}" alt="" width="${m.w}" height="${m.h}" loading="lazy" decoding="async">${m.orig?`<a class="save" href="${esc(m.orig)}" rel="noopener">원본 사진 저장</a>`:`<a class="save" href="${m.src}" download="${esc(base+'_'+(n+1)+m.src.slice(m.src.lastIndexOf('.')))}">사진 저장</a>`}</figure>`).join('');
+    + (s.text||[]).map(t=>`<p>${linkify(t)}</p>`).join('')
+    + s.images.map((m,n)=> (m.t==='youtube'||m.t==='link') ? embed(m) : `<figure class="media"><img src="${m.src}" alt="" width="${m.w}" height="${m.h}" loading="lazy" decoding="async">${m.orig?`<a class="save" href="${esc(m.orig)}" rel="noopener">원본 사진 저장</a>`:`<a class="save" href="${m.src}" download="${esc(base+'_'+(n+1)+m.src.slice(m.src.lastIndexOf('.')))}">사진 저장</a>`}</figure>`).join('');
   const ps = postsByDay[s.date]||[];
   $('#post-day').innerHTML = ps.length ? `이 날 올라온 게시글 ${ps.length}개: ` + ps.map(p=>`<a href="#/p/${p.id}">${esc(p.title)}</a>`).join(', ') : '';
   $('#p-prev').disabled = i===0; $('#p-next').disabled = i===D.schedule.length-1;
