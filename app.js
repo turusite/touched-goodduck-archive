@@ -176,7 +176,7 @@ function openPost(id){
   $('#post-media').innerHTML = p.media.map((m,n) => `<figure class="media">${m.t==='video'
       ? `<video controls playsinline preload="none" poster="${m.poster}" width="${m.w}" height="${m.h}" src="${m.src}"></video>`
       : `<img src="${m.src}" alt="" width="${m.w}" height="${m.h}" loading="lazy" decoding="async">`}
-      <a class="save" href="${m.src}" download="${esc(fileName(m,n+1))}">${m.t==='video'?'영상 저장':'사진 저장'}</a></figure>`).join('')
+      ${m.orig?`<a class="save" href="${esc(m.orig)}" rel="noopener">${m.t==='video'?'원본 영상 저장':'원본 사진 저장'}</a>`:`<a class="save" href="${m.src}" download="${esc(fileName(m,n+1))}">${m.t==='video'?'영상 저장':'사진 저장'}</a>`}</figure>`).join('')
     + (p.text||[]).map(t=>`<p>${esc(t).replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" rel="noopener">$1</a>')}</p>`).join('');
   const sameDay = postsByDay[p.date]||[];
   $('#post-day').textContent = sameDay.length>1 ? `같은 날 올라온 게시글 ${sameDay.length}개 중 ${sameDay.indexOf(p)+1}번째` : '';
@@ -201,7 +201,7 @@ function openSched(id){
   $('#post-kinds').textContent = `${fmtDate(s.date)} (${['일','월','화','수','목','금','토'][new Date(s.date).getDay()]}) 스케줄`;
   const base = `터치드_스케줄_${s.date}_${s.title.replace(/[^0-9A-Za-z가-힣]+/g,'').slice(0,30)}`;
   $('#post-media').innerHTML = (s.url ? `<p><a href="${esc(s.url)}" target="_blank" rel="noopener">원래 안내 페이지 열기</a></p>` : '')
-    + s.images.map((m,n)=>`<figure class="media"><img src="${m.src}" alt="" width="${m.w}" height="${m.h}" loading="lazy" decoding="async"><a class="save" href="${m.src}" download="${esc(base+'_'+(n+1)+m.src.slice(m.src.lastIndexOf('.')))}">사진 저장</a></figure>`).join('');
+    + s.images.map((m,n)=>`<figure class="media"><img src="${m.src}" alt="" width="${m.w}" height="${m.h}" loading="lazy" decoding="async">${m.orig?`<a class="save" href="${esc(m.orig)}" rel="noopener">원본 사진 저장</a>`:`<a class="save" href="${m.src}" download="${esc(base+'_'+(n+1)+m.src.slice(m.src.lastIndexOf('.')))}">사진 저장</a>`}</figure>`).join('');
   const ps = postsByDay[s.date]||[];
   $('#post-day').innerHTML = ps.length ? `이 날 올라온 게시글 ${ps.length}개: ` + ps.map(p=>`<a href="#/p/${p.id}">${esc(p.title)}</a>`).join(', ') : '';
   $('#p-prev').disabled = i===0; $('#p-next').disabled = i===D.schedule.length-1;
