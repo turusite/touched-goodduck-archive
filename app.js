@@ -3,13 +3,14 @@
 const D = window.ARCHIVE;
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const ARTISTS = ['윤민','존비킴','김승빈','채도현','터치드'];
-const COLOR = {'윤민':'var(--a-yunmin)','존비킴':'var(--a-johnbe)','김승빈':'var(--a-seungbin)','채도현':'var(--a-dohyun)','터치드':'var(--a-touched)'};
+const ARTISTS = ['윤민','존비킴','김승빈','채도현','터치드','전 멤버'];
+const COLOR = {'윤민':'var(--a-yunmin)','존비킴':'var(--a-johnbe)','김승빈':'var(--a-seungbin)','채도현':'var(--a-dohyun)','터치드':'var(--a-touched)','전 멤버':'var(--a-all)'};
 const KINDS = ['글','사진','영상','답글'];
 const PAGE = 48;
 
 const posts = D.posts;                    // sorted oldest → newest
 const byId = new Map(posts.map((p,i)=>[p.id,i]));
+const schedById = new Map(D.schedule.map((s,i)=>[s.id,i]));
 const fmtDate = d => d.replaceAll('-','.');
 const names = arr => '<span class="names">'+arr.map(a=>`<span><i class="dot" style="background:${COLOR[a]||'var(--muted)'}"></i>${esc(a)}</span>`).join('')+'</span>';
 
@@ -23,6 +24,7 @@ function parseHash(){
   const q = new URLSearchParams(query);
   const seg = path.split('/').filter(Boolean);
   const s = {tab:'posts', artist:new Set(), kind:new Set(), month:'', sort:'new', ym:'', post:''};
+  if (seg[0]==='s' && schedById.has(seg[1])) { return {...state, sched:seg[1], post:''}; }
   if (seg[0]==='p' && byId.has(seg[1])) { s.post = seg[1]; Object.assign(s, {artist:state.artist, kind:state.kind, month:state.month, sort:state.sort, tab:'posts'}); return s; }
   if (['posts','mailbox','schedule'].includes(seg[0])) s.tab = seg[0];
   (q.get('artist')||'').split(',').filter(a=>ARTISTS.includes(a)).forEach(a=>s.artist.add(a));
@@ -136,8 +138,7 @@ function shiftYm(ym,d){ let [y,m]=ym.split('-').map(Number); m+=d; while(m>12){m
 function evLink(s){
   const c = COLOR[s.artists[0]]||'var(--muted)';
   const t = esc(s.title), who = s.artists.join(', ');
-  return s.url ? `<a class="ev" style="border-color:${c}" href="${esc(s.url)}" target="_blank" rel="noopener" title="${t} (${esc(who)})">${t}</a>`
-               : `<span class="ev" style="border-color:${c}" title="${t} (${esc(who)})">${t}</span>`;
+  return `<a class="ev" style="border-color:${c}" href="#/s/${s.id}" title="${t} (${esc(who)})">${t}</a>`;
 }
 function renderSchedule(){
   const ym = state.ym || firstWithSched;
@@ -156,7 +157,7 @@ function renderSchedule(){
   const tail = (7 - (startDow+days)%7) % 7; for (let i=0;i<tail;i++) html += '<div class="day out"></div>';
   $('#cal').innerHTML = html;
   const monthEvs = sched.filter(s=>s.date.startsWith(ym));
-  $('#cal-list').innerHTML = monthEvs.length ? monthEvs.map(s=>`<li><time datetime="${s.date}">${+s.date.slice(8)}일 (${['일','월','화','수','목','금','토'][new Date(s.date).getDay()]})</time><div><div class="t">${s.url?`<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title)}</a>`:esc(s.title)}</div>${names(s.artists)}</div></li>`).join('')
+  $('#cal-list').innerHTML = monthEvs.length ? monthEvs.map(s=>`<li><time datetime="${s.date}">${+s.date.slice(8)}일 (${['일','월','화','수','목','금','토'][new Date(s.date).getDay()]})</time><div><div class="t"><a href="#/s/${s.id}">${esc(s.title)}</a></div>${names(s.artists)}</div></li>`).join('')
     : '<li class="empty" style="display:block">이 달에는 등록된 스케줄이 없어요. 위의 화살표로 다른 달을 보세요.</li>';
 }
 $('#cal-prev').onclick = ()=>go({...state, ym: shiftYm(state.ym||firstWithSched,-1)});
@@ -170,15 +171,19 @@ function openPost(id){
   $('#post-who').innerHTML = names(p.artists);
   $('#post-title').textContent = `${fmtDate(p.date)} ${p.title}`;
   $('#post-kinds').textContent = p.kinds.join(', ');
-  $('#post-media').innerHTML = p.media.map(m => m.t==='video'
+  const base = `터치드_${p.date}_${p.title.replace(/[^0-9A-Za-z가-힣]+/g,'')}`;
+  const fileName = (m,n) => `${base}_${n}${m.src.slice(m.src.lastIndexOf('.'))}`;
+  $('#post-media').innerHTML = p.media.map((m,n) => `<figure class="media">${m.t==='video'
       ? `<video controls playsinline preload="none" poster="${m.poster}" width="${m.w}" height="${m.h}" src="${m.src}"></video>`
-      : `<img src="${m.src}" alt="" width="${m.w}" height="${m.h}" loading="lazy" decoding="async">`).join('')
+      : `<img src="${m.src}" alt="" width="${m.w}" height="${m.h}" loading="lazy" decoding="async">`}
+      <a class="save" href="${m.src}" download="${esc(fileName(m,n+1))}">${m.t==='video'?'영상 저장':'사진 저장'}</a></figure>`).join('')
     + (p.text||[]).map(t=>`<p>${esc(t).replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" rel="noopener">$1</a>')}</p>`).join('');
   const sameDay = postsByDay[p.date]||[];
   $('#post-day').textContent = sameDay.length>1 ? `같은 날 올라온 게시글 ${sameDay.length}개 중 ${sameDay.indexOf(p)+1}번째` : '';
   $('#p-prev').disabled = i===0; $('#p-next').disabled = i===posts.length-1;
-  $('#p-prev').dataset.id = i>0 ? posts[i-1].id : '';
-  $('#p-next').dataset.id = i<posts.length-1 ? posts[i+1].id : '';
+  $('#p-prev').dataset.href = i>0 ? '#/p/'+posts[i-1].id : '';
+  $('#p-next').dataset.href = i<posts.length-1 ? '#/p/'+posts[i+1].id : '';
+  $('#p-prev').textContent = '이전 글'; $('#p-next').textContent = '다음 글';
   $('#p-copy').textContent = '링크 복사';
   if (!dlg.open) dlg.showModal();
   dlg.scrollTop = 0;
@@ -187,8 +192,27 @@ function openPost(id){
 function closePost(){ if (dlg.open) dlg.close(); document.title = '터치드 굿덕 아카이브'; }
 $('#p-close').onclick = ()=>{ location.hash = lastListHash; };
 dlg.addEventListener('cancel', e=>{ e.preventDefault(); location.hash = lastListHash; });
-$('#p-prev').onclick = ()=>{ if ($('#p-prev').dataset.id) location.replace('#/p/'+$('#p-prev').dataset.id); };
-$('#p-next').onclick = ()=>{ if ($('#p-next').dataset.id) location.replace('#/p/'+$('#p-next').dataset.id); };
+$('#p-prev').onclick = ()=>{ if ($('#p-prev').dataset.href) location.replace($('#p-prev').dataset.href); };
+$('#p-next').onclick = ()=>{ if ($('#p-next').dataset.href) location.replace($('#p-next').dataset.href); };
+function openSched(id){
+  const i = schedById.get(id), s = D.schedule[i];
+  $('#post-who').innerHTML = names(s.artists);
+  $('#post-title').textContent = s.title;
+  $('#post-kinds').textContent = `${fmtDate(s.date)} (${['일','월','화','수','목','금','토'][new Date(s.date).getDay()]}) 스케줄`;
+  const base = `터치드_스케줄_${s.date}_${s.title.replace(/[^0-9A-Za-z가-힣]+/g,'').slice(0,30)}`;
+  $('#post-media').innerHTML = (s.url ? `<p><a href="${esc(s.url)}" target="_blank" rel="noopener">원래 안내 페이지 열기</a></p>` : '')
+    + s.images.map((m,n)=>`<figure class="media"><img src="${m.src}" alt="" width="${m.w}" height="${m.h}" loading="lazy" decoding="async"><a class="save" href="${m.src}" download="${esc(base+'_'+(n+1)+m.src.slice(m.src.lastIndexOf('.')))}">사진 저장</a></figure>`).join('');
+  const ps = postsByDay[s.date]||[];
+  $('#post-day').innerHTML = ps.length ? `이 날 올라온 게시글 ${ps.length}개: ` + ps.map(p=>`<a href="#/p/${p.id}">${esc(p.title)}</a>`).join(', ') : '';
+  $('#p-prev').disabled = i===0; $('#p-next').disabled = i===D.schedule.length-1;
+  $('#p-prev').dataset.href = i>0 ? '#/s/'+D.schedule[i-1].id : '';
+  $('#p-next').dataset.href = i<D.schedule.length-1 ? '#/s/'+D.schedule[i+1].id : '';
+  $('#p-prev').textContent = '이전 스케줄'; $('#p-next').textContent = '다음 스케줄';
+  $('#p-copy').textContent = '링크 복사';
+  if (!dlg.open) dlg.showModal();
+  dlg.scrollTop = 0;
+  document.title = `${s.title} · 터치드 굿덕 아카이브`;
+}
 $('#p-copy').onclick = async ()=>{
   try { await navigator.clipboard.writeText(location.href); $('#p-copy').textContent = '링크를 복사했어요'; }
   catch(e){ $('#p-copy').textContent = '주소창의 링크를 복사해 주세요'; }
@@ -204,6 +228,11 @@ let rendered = {posts:'', schedule:''};
 function route(){
   const s = parseHash();
   state = s;
+  if (s.sched){
+    if (!document.querySelector('main section:not([hidden])')) { state = {...s, tab:'schedule', ym:D.schedule[schedById.get(s.sched)].date.slice(0,7)}; lastListHash = listHash(state); showTab('schedule'); }
+    openSched(s.sched);
+    return;
+  }
   if (s.post){
     if (!rendered.posts) { showTab('posts'); }
     openPost(s.post);

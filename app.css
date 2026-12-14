@@ -1,6 +1,6 @@
 :root{
   --paper:#eef1f6; --card:#ffffff; --ink:#1b2340; --muted:#5f6888; --line:#cdd3e2; --focus:#4c5fd5;
-  --a-yunmin:#c94a72; --a-johnbe:#23806f; --a-seungbin:#b8720f; --a-dohyun:#6352c9; --a-touched:#1b2340;
+  --a-yunmin:#c94a72; --a-johnbe:#23806f; --a-seungbin:#b8720f; --a-dohyun:#6352c9; --a-touched:#1b2340; --a-all:#8b93a8;
   --serif:"Gowun Batang",serif; --sans:"Gowun Dodum",system-ui,sans-serif;
 }
 *{box-sizing:border-box}
@@ -90,6 +90,8 @@ select{font:inherit;padding:4px 8px;border:1px solid var(--line);border-radius:6
 .cal-list li{display:grid;grid-template-columns:5.5em 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
 .cal-list time{color:var(--muted)}
 .cal-list .t{font-weight:700}
+.cal-list .t a{text-decoration:none}.cal-list .t a:hover{text-decoration:underline}
+#post-day a{color:var(--ink)}
 @media (max-width:700px){.cal{display:none}.cal-list-title{margin-top:6px}}
 
 /* post dialog */
@@ -101,7 +103,10 @@ dialog#post::backdrop{background:rgba(27,35,64,.6)}
 .post-body header h2{margin:2px 0 4px;font:700 1.8rem var(--serif)}
 .who{margin:0;font-size:1rem}
 .kinds{margin:0 0 18px;color:var(--muted);font-size:.9rem}
-#post-media img,#post-media video{display:block;width:100%;height:auto;border-radius:8px;margin:0 0 12px;background:#dde2ec}
+#post-media figure{margin:0 0 22px}
+#post-media img,#post-media video{display:block;width:100%;height:auto;border-radius:8px;background:#dde2ec}
+#post-media .save{display:inline-block;margin-top:6px;font-size:.9rem;color:var(--muted);text-underline-offset:3px}
+#post-media .save:hover{color:var(--ink)}
 #post-media p{white-space:pre-wrap;overflow-wrap:anywhere}
 .day-link{color:var(--muted);font-size:.9rem}
 
