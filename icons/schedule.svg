@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="Layer_2" data-name="Layer 2" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32.44 33.39">
+  <defs>
+    <style>
+      .cls-1 {
+        fill: #ff844c;
+      }
+
+      .cls-2 {
+        fill: #eadfd0;
+      }
+
+      .cls-3 {
+        fill: #897967;
+      }
+
+      .cls-4 {
+        fill: #fffcff;
+      }
+    </style>
+  </defs>
+  <g id="calender">
+    <g>
+      <path class="cls-2" d="M0,28.39c0,2.76,2.24,5,5,5h22.44c2.76,0,5-2.24,5-5V8.06H0V28.39Z"/>
+      <g>
+        <polygon class="cls-4" points="16.17 17.57 11.01 12.41 5.85 17.57 11.01 22.74 16.17 27.9 21.34 22.74 26.5 17.57 21.34 12.41 16.17 17.57"/>
+        <polygon class="cls-1" points="16.17 17.57 11.34 12.74 6.56 17.53 11.39 22.36 16.22 27.19 21.01 22.41 25.79 17.62 20.96 12.79 16.17 17.57"/>
+      </g>
+      <rect class="cls-3" x="9" y="0" width="3.71" height="5.17" rx="1.86" ry="1.86"/>
+      <rect class="cls-3" x="19.99" y="0" width="3.71" height="5.17" rx="1.86" ry="1.86"/>
+      <rect class="cls-2" x="8.81" y="0" width="3.71" height="5.17" rx="1.86" ry="1.86"/>
+      <rect class="cls-2" x="19.72" y="0" width="3.71" height="5.17" rx="1.86" ry="1.86"/>
+      <path class="cls-2" d="M32.44,5.95c0-2.76-2.24-5-5-5H5c-2.76,0-5,2.24-5,5v1.44h32.44V5.95Z"/>
+    </g>
+  </g>
+</svg>

@@ -6,54 +6,73 @@
 <title>터치드 굿덕 아카이브</title>
 <meta name="description" content="2021.10.03부터 2025.04.13까지, 터치드와 팬들이 굿덕에 남긴 게시글·사서함·스케줄 기록">
 <meta name="robots" content="noindex">
+<meta name="theme-color" content="#1d1d1e">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="fonts/batang/400.css">
-<link rel="stylesheet" href="fonts/batang/700.css">
-<link rel="stylesheet" href="fonts/dodum/400.css">
+<link rel="preload" href="fonts/paperlogy-9black.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="app.css">
 </head>
 <body>
-<header class="top">
-  <div class="wrap">
-    <h1>터치드 굿덕 아카이브</h1>
+<header class="top wrap">
+  <div class="brand">
+    <p class="brand-band">TOUCHED</p>
+    <h1>GOODDUCK ARCHIVE</h1>
     <p class="period"><time datetime="2021-10-03">2021.10.03</time> ~ <time datetime="2025-04-13">2025.04.13</time></p>
     <p class="intro">터치드와 팬들의 소중한 기억들을 모아모아</p>
   </div>
-  <div class="wrap timeline-wrap">
+
+  <section class="mini" aria-label="날짜별 기록 수">
+    <div class="mini-cal">
+      <div class="mini-years" id="mini-years" role="group" aria-label="연도"></div>
+      <div class="mini-months" id="mini-months" role="group" aria-label="월"></div>
+      <div class="mini-grid" id="mini-grid"></div>
+    </div>
+    <div class="mini-counts" aria-live="polite">
+      <a id="mini-posts" class="mini-count" href="#/posts"><img src="icons/posts.svg" alt=""><span class="sr">게시글 </span><b>0</b></a>
+      <a id="mini-sched" class="mini-count" href="#/schedule"><img src="icons/schedule.svg" alt=""><span class="sr">스케줄 </span><b>0</b></a>
+      <p class="mini-day" id="mini-day"></p>
+    </div>
+  </section>
+
+  <div class="timeline-wrap">
     <div id="timeline" class="timeline" role="group" aria-label="월별 게시글 수. 막대를 누르면 그 달의 게시글만 볼 수 있어요."></div>
   </div>
 </header>
 
-<nav class="tabs wrap" aria-label="보기">
-  <a href="#/posts" data-tab="posts">게시글 <span id="n-posts"></span></a>
-  <a href="#/mailbox" data-tab="mailbox">사서함 <span id="n-mailbox"></span></a>
-  <a href="#/schedule" data-tab="schedule">스케줄 <span id="n-schedule"></span></a>
-</nav>
-
 <main class="wrap">
-  <section id="v-posts" hidden>
+  <nav class="tabs" aria-label="보기">
+    <a href="#/posts" data-tab="posts" class="tab t-posts">게시글</a>
+    <a href="#/mailbox" data-tab="mailbox" class="tab t-mailbox">사서함</a>
+    <a href="#/schedule" data-tab="schedule" class="tab t-schedule">캘린더</a>
+    <a href="#/info" data-tab="info" class="tab t-info">Info</a>
+  </nav>
+
+  <section id="v-posts" class="panel p-posts" hidden>
     <div class="filters">
       <div class="chips" id="f-artist" role="group" aria-label="아티스트"></div>
       <div class="chips" id="f-kind" role="group" aria-label="게시 종류"></div>
-      <div class="filter-end">
-        <button type="button" id="f-month" class="chip month-chip" hidden></button>
-        <button type="button" id="f-sort" class="plain"></button>
-      </div>
+      <form class="search" id="f-search" role="search">
+        <label for="q" class="sr">게시글 검색</label>
+        <input id="q" type="search" placeholder="검색" autocomplete="off" enterkeyhint="search">
+      </form>
     </div>
-    <p id="post-count" class="count" aria-live="polite"></p>
+    <div class="list-bar">
+      <p id="post-count" class="count" aria-live="polite"></p>
+      <button type="button" id="f-month" class="pill month-pill" hidden></button>
+      <button type="button" id="f-sort" class="plain"></button>
+    </div>
     <ol id="grid" class="grid"></ol>
     <div id="more" class="more"></div>
   </section>
 
-  <section id="v-mailbox" hidden>
+  <section id="v-mailbox" class="panel p-mailbox" hidden>
     <ol id="mail" class="mail"></ol>
   </section>
 
-  <section id="v-schedule" hidden>
+  <section id="v-schedule" class="panel p-schedule" hidden>
     <div class="cal-head">
-      <button type="button" class="plain" id="cal-prev" aria-label="이전 달">‹</button>
+      <button type="button" class="arrow" id="cal-prev" aria-label="이전 달">‹</button>
       <h2 id="cal-title"></h2>
-      <button type="button" class="plain" id="cal-next" aria-label="다음 달">›</button>
+      <button type="button" class="arrow" id="cal-next" aria-label="다음 달">›</button>
       <div class="cal-jump">
         <label for="cal-year" class="sr">연도</label><select id="cal-year"></select>
         <label for="cal-mon" class="sr">월</label><select id="cal-mon"></select>
@@ -63,6 +82,30 @@
     <h3 class="cal-list-title">이 달의 스케줄</h3>
     <ul id="cal-list" class="cal-list"></ul>
   </section>
+
+  <section id="v-info" class="panel p-info" hidden>
+    <!-- 아래 글은 자유롭게 고쳐 쓰세요. <h2>는 제목, <p>는 문단이에요. -->
+    <div class="info">
+      <article>
+        <h2>소개</h2>
+        <p>터치드 굿덕 아카이브는 2021년 10월 3일부터 2025년 4월 13일까지 팬 커뮤니티 굿덕에 올라온 터치드의 게시글, 사서함, 스케줄을 모아 둔 비공식 기록 보관소예요.</p>
+      </article>
+      <article>
+        <h2>만든 사람</h2>
+        <p>(만든 사람 소개를 적어 주세요.)</p>
+      </article>
+      <article>
+        <h2>이용 안내</h2>
+        <p>게시글 탭에서 아티스트와 종류로 거르거나, 검색창에 단어를 넣어 찾을 수 있어요. 위의 막대를 누르면 그 달의 게시글만 보여요.</p>
+        <p>게시글과 스케줄마다 고유 주소가 있어서, 링크 복사로 바로 공유할 수 있어요. 사진과 영상 아래의 원본 저장을 누르면 원본 파일을 받을 수 있어요.</p>
+      </article>
+      <article>
+        <h2>사용된 외부 자료</h2>
+        <p>유튜브 영상은 유튜브에서 불러와 재생해요. 원래 영상이 지워지면 여기서도 재생되지 않아요.</p>
+        <p>글꼴: Paperlogy(페이퍼로지). 사이트는 GitHub Pages에, 원본 파일은 GitHub Releases에 보관해요.</p>
+      </article>
+    </div>
+  </section>
 </main>
 
 <dialog id="post" aria-labelledby="post-title">
@@ -70,7 +113,7 @@
     <button type="button" class="plain" id="p-prev">이전 글</button>
     <button type="button" class="plain" id="p-copy">링크 복사</button>
     <button type="button" class="plain" id="p-next">다음 글</button>
-    <button type="button" class="plain close" id="p-close" aria-label="닫기">닫기</button>
+    <button type="button" class="close" id="p-close" aria-label="닫기">닫기</button>
   </div>
   <article class="post-body">
     <header>
