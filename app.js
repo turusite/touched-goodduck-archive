@@ -134,7 +134,9 @@ $('#f-search').addEventListener('submit', e=>{ e.preventDefault(); clearTimeout(
 function filtered(){
   const nq = norm(state.q);
   const terms = state.q.trim().split(/\s+/).map(norm).filter(Boolean);
+  const showAll = state.artist.has('전 멤버');
   let list = posts.filter((p,i) =>
+    (showAll || !p.artists.includes('전 멤버')) &&
     (!state.artist.size || p.artists.some(a=>state.artist.has(a))) &&
     (!state.kind.size || p.kinds.some(k=>state.kind.has(k))) &&
     (!state.month || p.date.startsWith(state.month)) &&
@@ -169,7 +171,8 @@ function renderPosts(){
   document.querySelectorAll('#timeline button').forEach(b=>b.classList.toggle('on', b.dataset.month===state.month));
   current = filtered(); shown = 0;
   $('#grid').innerHTML = '';
-  $('#post-count').textContent = current.length===posts.length ? `게시글 ${posts.length}개` : `게시글 ${current.length}개 / 전체 ${posts.length}개`;
+  const total = state.artist.has('전 멤버') ? posts.length : posts.filter(p=>!p.artists.includes('전 멤버')).length;
+  $('#post-count').textContent = current.length===total ? `게시글 ${total}개` : `게시글 ${current.length}개 / 전체 ${total}개`;
   if (!current.length) $('#grid').innerHTML = state.q
     ? `<li class="empty">"${esc(state.q)}"에 맞는 게시글이 없어요. 다른 단어로 찾거나 걸어 둔 필터를 풀어 보세요.</li>`
     : '<li class="empty">조건에 맞는 게시글이 없어요. 위에서 고른 필터를 하나씩 풀어 보세요.</li>';
@@ -228,8 +231,8 @@ function renderSchedule(){
   const [y,m] = ym.split('-').map(Number);
   $('#cal-title').textContent = `${y}년 ${m}월`;
   $('#cal-year').value = String(y); $('#cal-mon').value = pad(m);
-  const first = new Date(y, m-1, 1), startDow = first.getDay(), days = new Date(y, m, 0).getDate();
-  let html = DOW.map(d=>`<div class="dow">${d}</div>`).join('');
+  const first = new Date(y, m-1, 1), startDow = (first.getDay()+6)%7, days = new Date(y, m, 0).getDate();
+  let html = ['월','화','수','목','금','토','일'].map(d=>`<div class="dow">${d}</div>`).join('');
   for (let i=0;i<startDow;i++) html += '<div class="day out"></div>';
   for (let d=1; d<=days; d++){
     const key = `${ym}-${pad(d)}`;
